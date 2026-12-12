@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowUpRight, FileText, Github, Linkedin, List, Workflow as FlowIcon } from 'lucide-react'
-import { fullName, portfolio as p, profilePictureUrl, publicFileUrl, resumeUrl } from './data/portfolio'
+import { fullName, portfolio as p, profilePictureUrl, resumeUrl } from './data/portfolio'
+import brandUrl from './favicon.svg?no-inline'
 import { Glyph } from './Icons'
 import { Workflow } from './Workflow'
 import { ThemeToggle } from './ThemeToggle'
@@ -50,7 +51,7 @@ export function App() {
 
   return <>
     <header>
-      <a className="brand" href="#home" aria-label={fullName+' home'}><img alt="ViN" src={publicFileUrl('favicon.svg')}/></a>
+      <a className="brand" href="#home" aria-label={fullName+' home'}><img alt="ViN" src={brandUrl}/></a>
       <nav aria-label="Portfolio view">
         <button onClick={()=>navigate(false)} aria-pressed={!list}><FlowIcon/>Workflow</button>
         <button onClick={()=>navigate(true)} aria-pressed={list}><List/>List</button>

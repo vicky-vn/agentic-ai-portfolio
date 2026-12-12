@@ -24,7 +24,7 @@ Open [the local site](http://127.0.0.1:5188/). Run `npm run build` for type chec
 ## Editing
 
 - Edit the profile and contact links in the data file. Replace `public/vignesh-natarajan.jpg` and `public/Vignesh_Natarajan_Resume.pdf` here to change the portrait and résumé independently of the UserOps site.
-- Update search and tab metadata in `index.html` and the brand mark in `public/favicon.svg`.
+- Update search and tab metadata in `index.html` and the brand mark in `src/favicon.svg`.
 - Edit the tour order and summaries in `src/sections.ts`, canvas layout in `src/Workflow.tsx`, section content in `src/Details.tsx`, and the artwork in `src/Icons.tsx`.
 
 ## Saving changes
