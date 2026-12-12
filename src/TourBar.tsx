@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from 'lucide-react'
+import { greeting } from './data/portfolio'
 import { order, sections, type Section } from './sections'
 
 const seconds=6
 export const tourDuration=order.length*seconds
 
 const highlights:Record<Section,string>={
-  about:'I’m Vignesh, a software developer investigating AI platform issues at Accenture.',
+  about:`${greeting} I investigate AI platform issues at Accenture.`,
   experience:'I built a Python tool that replays failed API requests to help pinpoint errors.',
   projects:'FilterIt redacts personal data. CryptoXtract turns market data into SQL tables.',
   skills:'I use Python, C# and SQL to build APIs, investigate failures and automate checks.',

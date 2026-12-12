@@ -1,4 +1,4 @@
-# ViN · Workflow portfolio
+# Vin · Workflow portfolio
 
 [Open the live portfolio](https://vicky-vn.github.io/agentic-ai-portfolio/)
 
@@ -17,6 +17,7 @@ Open [the local site](http://127.0.0.1:5188/). Run `npm run build` for type chec
 
 ## Navigation
 
+- Tap the Vin logo to light up the dotted i and send a pulse through the current view. The effect keeps your place in the tour or list.
 - Select any node or list row to open its details. Copy the URL for a direct link like [Experience](http://127.0.0.1:5188/#experience). Escape closes the panel.
 - **Run workflow** starts a guided tour. Pause or resume, use Previous and Next, or select a segment of the progress bar to jump to a stop. Opening a section pauses the tour. Replay it at the end.
 - Experience, Projects and Technical Skills open with their entries collapsed. Select a heading to expand it. The system setting for reduced motion disables tap sparkles and animation.

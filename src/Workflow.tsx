@@ -68,6 +68,7 @@ function Wires({edges,active,ran,tour}:{edges:Line[];active:Section|null;ran:Sec
       const complete=ran.includes(from)&&ran.includes(to)
       return <g key={from+to} className={selected?'energized':complete?'passed':''}>
         <path d={d} className="wire"/>
+        <path d={d} pathLength="100" className="trace" data-from={from} data-to={to}/>
         <path d={d} pathLength="100" className="spark" style={{animationDelay:tour?'0s':-(i%3)*.98+'s'}}/>
         <path d="M-15 -4.6L-6 0L-15 4.6Z" transform={'translate('+end.x+' '+end.y+') rotate('+(vertical?90:0)+')'} fill="currentColor"/>
       </g>

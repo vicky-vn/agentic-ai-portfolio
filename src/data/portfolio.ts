@@ -257,6 +257,7 @@ export const portfolio: Portfolio = {
   },
 }
 
+export const greeting = `Hi, I’m ${portfolio.name.first}. You can call me ${portfolio.name.nickname}.`
 export const fullName = [portfolio.name.first, portfolio.name.last].filter(Boolean).join(' ')
 export const profilePictureUrl = publicFileUrl(portfolio.profilePicture.file)
 export const resumeUrl = publicFileUrl(portfolio.resume.file)

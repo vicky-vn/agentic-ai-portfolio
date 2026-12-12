@@ -3,7 +3,7 @@ import {
   ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Download, FileText, Github,
   Mail, MapPin, Maximize2, Minimize2, X,
 } from 'lucide-react'
-import { portfolio as p, fullName, profilePictureUrl, publicFileUrl, resumeUrl, type PortfolioEntry } from './data/portfolio'
+import { portfolio as p, fullName, greeting, profilePictureUrl, publicFileUrl, resumeUrl, type PortfolioEntry } from './data/portfolio'
 import { useReveal } from './useReveal'
 import { Glyph } from './Icons'
 import { order, sections, type Section } from './sections'
@@ -25,6 +25,7 @@ function Details({id}:{id:Section}) {
         <img src={profilePictureUrl} alt={p.profilePicture.alt}/>
         <div><h3>{fullName}</h3><p>{p.role}</p><span><MapPin/>{p.location}</span></div>
       </div>
+      <p>{greeting}</p>
       {p.about.map(text=><p key={text}>{text}</p>)}
       <div className="files">
         <a className="solid" href={resumeUrl} {...external}><FileText/>View résumé</a>
