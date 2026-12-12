@@ -1,17 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f8f6f0" />
+    <meta name="theme-color" content="#151617" />
     <script>
-      // Set the initial canvas color before React and the stylesheet load.
-      let theme
-      try { theme = localStorage.getItem('vin-workflow-theme') } catch {}
-      if (theme !== 'dark' && theme !== 'light') {
-        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-      }
-      document.documentElement.dataset.theme = theme
+      // Apply a saved light theme before first paint. Otherwise keep the dark default.
+      try {
+        if (localStorage.getItem('vin-workflow-theme') === 'light') {
+          document.documentElement.dataset.theme = 'light'
+          document.querySelector('meta[name="theme-color"]').content = '#f8f6f0'
+        }
+      } catch {}
     </script>
     <style>html{background:#f8f6f0}html:where([data-theme="dark"]){background:#151617;color-scheme:dark}</style>
     <meta name="description" content="Vignesh Natarajan — AI UserOps SME and software developer exploring agentic AI, API diagnostics, and AI privacy. Explore his work, skills, education, and credentials in an interactive portfolio." />
