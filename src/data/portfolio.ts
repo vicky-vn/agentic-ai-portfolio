@@ -26,11 +26,12 @@ type SkillGroup = {
 type Portfolio = {
   name: { first: string; last: string; nickname: string }
   profilePicture: { file: string; alt: string }
+  role: string
   intro: string
   location: string
   years: number
   about: string[]
-  focus: SkillGroup
+  focus: SkillGroup & { notes: { name: string; text: string }[] }
   skills: SkillGroup[]
   experience: PortfolioEntry[]
   education: PortfolioEntry[]
@@ -43,7 +44,8 @@ type Portfolio = {
 export const portfolio: Portfolio = {
   name: { first: 'Vignesh', last: 'Natarajan', nickname: 'Vin' },
   profilePicture: { file: 'vignesh-natarajan.jpg', alt: 'Portrait of Vignesh Natarajan' },
-  intro: 'I’m a software developer and AI UserOps SME at Accenture. I’m exploring how AI agents can investigate API failures, use tools, and verify their results.',
+  role: 'Software Developer & AI UserOps SME',
+  intro: 'I’m a software developer and AI UserOps SME at Accenture. I’m prototyping agents that investigate API failures, test fixes, and flag cases for human review.',
   location: 'Ontario, Canada',
   years: 4,
   about: [
@@ -53,6 +55,11 @@ export const portfolio: Portfolio = {
   focus: {
     id: 'agentic-ai',
     title: 'Agentic AI skills I’m building',
+    notes: [
+      {name:'Plan an investigation',text:'Break an API failure into checks the agent can perform. Start with the request, the response, and the contract the endpoint expects.'},
+      {name:'Choose a tool',text:'Use schema validation for malformed requests. For a rate limit, inspect the retry window before making another call.'},
+      {name:'Verify or hand off',text:'Check the result against the original failure. When evidence is missing, stop and pass the trace to an engineer.'},
+    ],
     tools: ['Task planning', 'Tool selection', 'Schema validation', 'Retry policies', 'Human handoff'],
   },
   skills: [
@@ -177,12 +184,6 @@ export const portfolio: Portfolio = {
     },
   ],
   projects: [
-    {
-      id: 'agent-lab',
-      title: 'API Triage Agent',
-      description: 'An interactive simulation of an agent that plans an investigation, checks a failed API call, and verifies a proposed fix.',
-      tags: ['TypeScript', 'React', 'Tool routing'],
-    },
     {
       id: 'filterit',
       title: 'FilterIt',

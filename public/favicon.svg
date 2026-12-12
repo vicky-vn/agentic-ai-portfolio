@@ -1,5 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#74f2ff"/><stop offset=".56" stop-color="#8299ff"/><stop offset="1" stop-color="#ad70ff"/></linearGradient></defs>
-  <rect width="64" height="64" rx="15" fill="#060810"/>
-  <path fill="url(#g)" d="M5 16h10l9 20 9-20h7l10 19V16h9v32h-9L37 27 27 48h-7z"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 56">
+  <title>ViN</title>
+  <path fill="#ff6718" d="M2 39 99 34 95 47 0 51Z"/>
+  <g fill="#202020" transform="translate(5 0) skewX(-6)">
+    <path d="M0 7h10.5l7.5 26 7.5-26H36L24 45H12zM38 19h10v26H38zM53 7h11l17 22V7h10v38H81L63 23v22H53z"/>
+    <circle cx="43" cy="10" r="5"/>
+  </g>
 </svg>

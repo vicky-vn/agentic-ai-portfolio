@@ -1,26 +1,32 @@
-# Vignesh Natarajan · Agentic AI portfolio
+# ViN · Workflow portfolio
 
-An independent React, TypeScript and Vite site. This repository has its own assets and Git history. No account, model key or backend is required.
+[Open the live portfolio](https://vicky-vn.github.io/agentic-ai-portfolio/)
+
+This React and TypeScript portfolio presents Vignesh Natarajan’s background as a node graph. No model, external workflow service, or credentials are required. All portfolio data lives in [src/data/portfolio.ts](src/data/portfolio.ts).
 
 ## Local development
 
-Use Node.js 22.12 or more recent LTS and npm.
+Use Node.js 22.12 or a newer LTS release and npm.
 
 ```sh
 npm ci
 npm run dev -- --host 127.0.0.1 --port 5188
 ```
 
-Open [the local portfolio](http://127.0.0.1:5188/). Run `npm run build` for type checking and a production bundle in `dist/`. Use `npm run preview` to serve that build.
+Open [the local site](http://127.0.0.1:5188/). Run `npm run build` for type checking and a production bundle in `dist/`. Use `npm run preview` to serve that build.
+
+## Navigation
+
+- Select any node or list row to open its details. Copy the URL for a direct link like [Experience](http://127.0.0.1:5188/#experience). Escape closes the panel.
+- **Run portfolio** steps through the sections automatically. Use pause, previous, next, or the section title to inspect a stop.
+- Drag the desktop canvas to pan and use the lower left controls to zoom or fit it. On phones the branches reflow vertically.
 
 ## Editing
 
-- Update your name, introduction, biography, years of experience, projects, work history, skills, education, credentials and links in [src/data/portfolio.ts](src/data/portfolio.ts).
-- Replace `public/vignesh-natarajan.jpg` and `public/Vignesh_Natarajan_Resume.pdf` to change the photo and résumé here. If you rename them, edit the file fields in the data file. The résumé is a copy, so review its portfolio link before publication.
+- Edit the profile and contact links in the data file. Replace `public/vignesh-natarajan.jpg` and `public/Vignesh_Natarajan_Resume.pdf` here to change the portrait and résumé independently of the UserOps site.
 - Update search and tab metadata in `index.html` and the brand mark in `public/favicon.svg`.
-- The API Triage Agent project uses the ID `agent-lab` to open the local workflow. Edit samples and decision rules in `src/AgentDemo.tsx`. Status codes 422, 429 and 503 demonstrate schema repair, simulated retry and human review. All responses and timings are illustrative. No requests are sent to a real API or model.
-- `src/Orb.tsx` draws the interactive particle field. `src/styles.css` includes responsive layouts and reduced motion support.
+- Edit the tour order and summaries in `src/sections.ts`, canvas layout in `src/Workflow.tsx`, section content in `src/Details.tsx`, and the artwork in `src/Icons.tsx`.
 
 ## Saving changes
 
-Check the desktop and phone layouts, test each sample and open the résumé. Run `npm run build`, review `git diff` and `git status`, then stage and commit the files you changed in this directory. This repo starts without a remote. If you publish later, use a separate remote and configure Vite’s base path to match the deployment.
+Test the desktop and phone views, check project links and the résumé, and run `npm run build`. Review `git diff` and `git status` before staging and committing your changes. Push to `main` to publish. The [GitHub Pages workflow](.github/workflows/pages.yml) builds with the base path `/agentic-ai-portfolio/` and deploys the contents of `dist/`. Check [Actions](https://github.com/vicky-vn/agentic-ai-portfolio/actions/workflows/pages.yml) for the result.
