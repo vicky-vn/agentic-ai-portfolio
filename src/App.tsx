@@ -3,6 +3,7 @@ import { ArrowUpRight, FileText, Github, Linkedin, List, Workflow as FlowIcon } 
 import { fullName, portfolio as p, profilePictureUrl, resumeUrl } from './data/portfolio'
 import { Brand } from './Brand'
 import { Glyph } from './Icons'
+import { TourBar } from './TourBar'
 import { Workflow } from './Workflow'
 import { ThemeToggle } from './ThemeToggle'
 import { useSparkles } from './useSparkles'
@@ -35,8 +36,20 @@ function ListView({select}:{select:(id:Section)=>void}) {
 export function App() {
   useSparkles()
   const [{list,current},setRoute]=useState(readRoute)
+  const [step,move]=useState<number|null>(null)
+  const [paused,setPaused]=useState(false)
+  const runButton=useRef<HTMLButtonElement>(null)
+  function startTour(){
+    window.scrollTo(0,0)
+    setPaused(false)
+    move(0)
+  }
+  function endTour(){
+    move(null)
+    requestAnimationFrame(()=>runButton.current?.focus({preventScroll:true}))
+  }
   useEffect(()=>{
-    function update(){setRoute(readRoute())}
+    function update(){move(null);setRoute(readRoute())}
     window.addEventListener('hashchange',update)
     return ()=>window.removeEventListener('hashchange',update)
   },[])
@@ -55,12 +68,12 @@ export function App() {
   function select(id:Section){navigate(list,id)}
 
   return <>
-    <header>
+    <header className={step!==null?'tourHeader':''}>
       <Brand/>
-      <nav aria-label="Portfolio view">
+      {step!==null?<TourBar step={step} paused={paused} move={move} setPaused={setPaused} stop={endTour}/>:<nav aria-label="Portfolio view">
         <button onClick={()=>navigate(false)} aria-pressed={!list}><FlowIcon/>Workflow</button>
         <button onClick={()=>navigate(true)} aria-pressed={list}><List/>List</button>
-      </nav>
+      </nav>}
       <div className="headerActions">
         {p.contact.links.filter(l=>['GitHub','LinkedIn'].includes(l.label)).map(l=>
           <a className="social" key={l.label} href={l.href} aria-label={l.label} target="_blank" rel="noreferrer">{l.label==='GitHub'?<Github/>:<Linkedin/>}</a>)}
@@ -68,7 +81,8 @@ export function App() {
         <a className="solid resume" aria-label="Résumé" href={resumeUrl} target="_blank" rel="noreferrer"><FileText/>Résumé<ArrowUpRight/></a>
       </div>
     </header>
-    {list?<ListView select={select}/>:<Workflow select={select} current={current}/>}
+    {list?<ListView select={select}/>:<Workflow select={select} current={current}
+      step={step} paused={paused} move={move} pause={()=>setPaused(true)} start={startTour} runButton={runButton}/>}
     <Drawer current={current} close={close} select={select}/>
   </>
 }

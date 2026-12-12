@@ -71,6 +71,33 @@ function Details({id}:{id:Section}) {
   }
 }
 
+const highlights:Partial<Record<Section,string>>={
+  experience:'I built a Python tool that replays failed API requests to help pinpoint errors.',
+  projects:'FilterIt redacts personal data. CryptoXtract turns market data into SQL tables.',
+  skills:'I use Python, C# and SQL to build APIs, investigate failures and automate checks.',
+}
+
+export function TourSection({step,pause}:{step:number;pause:()=>void}) {
+  const scroll=useRef<HTMLDivElement>(null)
+  const id=order[Math.min(step,order.length-1)]
+  useReveal(scroll,id)
+  const item=sections[id]
+  return <section className="tourPage drawer" aria-labelledby="tour-title">
+    <div className="drawerTitle" aria-live="polite" aria-atomic="true">
+      <Glyph key={id} name={id}/>
+      <div key={'title-'+id}><h2 id="tour-title">{item.name}</h2><small>{item.hint}</small></div>
+      <span className="position">{step===order.length?'Tour complete':(step+1)+' / '+order.length}</span>
+    </div>
+    <div className="details" key={id} ref={scroll} onClick={pause} onFocus={pause}
+      onWheel={pause} onTouchMove={pause} onScroll={event=>{if(event.currentTarget.scrollTop>0) pause()}}>
+      <div>
+        {highlights[id] && <p className="highlight">{highlights[id]}</p>}
+        <Details id={id}/>
+      </div>
+    </div>
+  </section>
+}
+
 type Props={current:Section|null; close:()=>void; select:(section:Section)=>void}
 
 export function Drawer({current,close,select}:Props) {

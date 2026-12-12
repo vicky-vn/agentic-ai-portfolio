@@ -1,40 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from 'lucide-react'
-import { greeting } from './data/portfolio'
-import { order, sections, type Section } from './sections'
+import { Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from 'lucide-react'
+import { order, sections } from './sections'
 
 const seconds=6
 export const tourDuration=order.length*seconds
 
-const highlights:Record<Section,string>={
-  about:`${greeting} I investigate AI platform issues at Accenture.`,
-  experience:'I built a Python tool that replays failed API requests to help pinpoint errors.',
-  projects:'FilterIt redacts personal data. CryptoXtract turns market data into SQL tables.',
-  skills:'I use Python, C# and SQL to build APIs, investigate failures and automate checks.',
-  education:'I earned my Master of Applied Computing at the University of Windsor.',
-  certifications:'My Microsoft and AWS credentials cover data engineering, cloud services and AI.',
-  contact:'Send me an email, connect on LinkedIn or explore my code on GitHub.',
-}
+const rates=[1,1.25,1.5,2]
 
 type Props={
   step:number
   paused:boolean
   move:(step:number)=>void
-  toggle:()=>void
+  setPaused:(value:boolean)=>void
   stop:()=>void
-  replay:()=>void
-  explore:(id:Section)=>void
 }
 
-export function TourBar({step,paused,move,toggle,stop,replay,explore}:Props) {
+export function TourBar({step,paused,move,setPaused,stop}:Props) {
   const playButton=useRef<HTMLButtonElement>(null)
   const [hidden,setHidden]=useState(document.hidden)
-  const [speed,setSpeed]=useState(1)
+  const [rate,setRate]=useState(0)
+  const speed=rates[rate]
+  const nextRate=(rate+1)%rates.length
   const countdown=useRef<HTMLElement>(null)
   const remaining=useRef(seconds*1000)
   const complete=step===order.length
   const playing=!complete && !paused && !hidden
-  const id=order[step]
   const last=step===order.length-1
 
   useEffect(()=>{
@@ -57,44 +47,44 @@ export function TourBar({step,paused,move,toggle,stop,replay,explore}:Props) {
     }
   },[step,playing,move,speed])
 
+  useEffect(()=>{
+    function onKey(event:KeyboardEvent) {
+      if(event.key==='Escape') stop()
+    }
+    window.addEventListener('keydown',onKey)
+    return ()=>window.removeEventListener('keydown',onKey)
+  },[stop])
+
+  function playPause() {
+    if(complete) move(0)
+    setPaused(playing)
+  }
   const action=complete?'Replay tour':playing?'Pause tour':'Resume tour'
   return <div className="tour" role="region" aria-label="Workflow tour">
     <div className="timeline">
       {order.map((section,i)=>
         <button key={section} onClick={()=>move(i)} title={sections[section].name}
-          aria-label={'Jump to '+sections[section].name} aria-current={i===step?'step':undefined}>
+          aria-label={'Seek to '+sections[section].name} aria-current={i===step?'step':undefined}>
           <span>{i<step?<i/>:i===step?<i ref={countdown} className="countdown" style={{
             animationDuration:seconds+'s',animationPlayState:playing?'running':'paused'
           }}/>:null}</span>
         </button>)}
     </div>
-    <button ref={playButton} className="playing" aria-label={action} title={action} onClick={complete?replay:toggle}>
+    <button disabled={step===0} aria-label="Previous stop" title="Previous stop" onClick={()=>move(step-1)}><ChevronLeft/></button>
+    <button ref={playButton} className="playing" aria-label={action} title={action} onClick={playPause}>
       {complete?<RotateCcw/>:playing?<Pause fill="currentColor"/>:<Play fill="currentColor"/>}
     </button>
-    <div className="tourText" aria-live="polite" aria-atomic="true">
-      {complete?<div className="snippet">
-        <strong><Check/> Workflow complete</strong>
-        <span>Choose a section to explore or replay the tour.</span>
-      </div>:<button className="snippet" key={id} onClick={()=>explore(id)} aria-label={'Explore '+sections[id].name}>
-        <b>{step+1} / {order.length}</b>
-        <strong>{sections[id].name} <ArrowUpRight/></strong>
-        <span>{highlights[id]}</span>
-      </button>}
-    </div>
-    <div className="tourControls">
-      <div className="speed">
-        <select aria-label="Playback speed" title="Playback speed" value={speed}
-          onChange={e=>setSpeed(Number(e.target.value))}>
-          {[1,1.25,1.5,2].map(rate=><option key={rate} value={rate}>{rate}×</option>)}
-        </select>
-        <ChevronDown aria-hidden="true"/>
-      </div>
-      <button disabled={step===0} aria-label="Previous stop" title="Previous stop" onClick={()=>move(step-1)}><ChevronLeft/></button>
-      {complete?<button className="forward" onClick={()=>explore('contact')}>Contact <ArrowUpRight/></button>:
-        <button className="forward" aria-label={last?'Finish tour':'Next stop'} onClick={()=>move(step+1)}>
-          {last?'Finish':'Next'}{last?<Check/>:<ChevronRight/>}
-        </button>}
-      <button aria-label="End tour" title="End tour" onClick={stop}><X/></button>
-    </div>
+    <button disabled={complete} aria-label={last?'Finish tour':'Next stop'} title={last?'Finish tour':'Next stop'} onClick={()=>move(step+1)}>
+      {last?<Check/>:<ChevronRight/>}
+    </button>
+    <button className="speed" aria-label={`Playback speed ${speed}×. Change to ${rates[nextRate]}×`}
+      title={`Playback speed · Next ${rates[nextRate]}×`} onClick={()=>setRate(nextRate)}>
+      <svg viewBox="0 0 48 48" aria-hidden="true">
+        <circle cx="24" cy="24" r="20" pathLength="100"/>
+        <circle cx="24" cy="24" r="20" pathLength="100" strokeDasharray={`${(rate+1)*100/rates.length} 100`}/>
+      </svg>
+      <span aria-live="polite">{speed}×</span>
+    </button>
+    <button className="endTour" aria-label="End tour" title="End tour (Esc)" onClick={stop}><X/></button>
   </div>
 }
