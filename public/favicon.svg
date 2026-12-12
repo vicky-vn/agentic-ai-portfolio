@@ -1,4 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 56">
+  <style>@media (prefers-color-scheme: dark) { g { fill:#f8f6f0 } }</style>
   <title>ViN</title>
   <path fill="#ff6718" d="M2 39 99 34 95 47 0 51Z"/>
   <g fill="#202020" transform="translate(5 0) skewX(-6)">

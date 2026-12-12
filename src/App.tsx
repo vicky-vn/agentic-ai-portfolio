@@ -3,6 +3,7 @@ import { ArrowUpRight, FileText, Github, Linkedin, List, Workflow as FlowIcon } 
 import { fullName, portfolio as p, profilePictureUrl, publicFileUrl, resumeUrl } from './data/portfolio'
 import { Glyph } from './Icons'
 import { Workflow } from './Workflow'
+import { ThemeToggle } from './ThemeToggle'
 import { Drawer } from './Details'
 import { order, sections, type Section } from './sections'
 
@@ -57,7 +58,8 @@ export function App() {
       <div className="headerActions">
         {p.contact.links.filter(l=>['GitHub','LinkedIn'].includes(l.label)).map(l=>
           <a className="social" key={l.label} href={l.href} aria-label={l.label} target="_blank" rel="noreferrer">{l.label==='GitHub'?<Github/>:<Linkedin/>}</a>)}
-        <a className="solid resume" href={resumeUrl} target="_blank" rel="noreferrer"><FileText/>Résumé<ArrowUpRight/></a>
+        <ThemeToggle/>
+        <a className="solid resume" aria-label="Résumé" href={resumeUrl} target="_blank" rel="noreferrer"><FileText/>Résumé<ArrowUpRight/></a>
       </div>
     </header>
     {list?<ListView select={select}/>:<Workflow select={select} current={current}/>}
