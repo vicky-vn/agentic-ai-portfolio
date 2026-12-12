@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from 'lucide-react'
+import { ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, RotateCcw, X } from 'lucide-react'
 import { greeting } from './data/portfolio'
 import { order, sections, type Section } from './sections'
 
@@ -29,6 +29,8 @@ type Props={
 export function TourBar({step,paused,move,toggle,stop,replay,explore}:Props) {
   const playButton=useRef<HTMLButtonElement>(null)
   const [hidden,setHidden]=useState(document.hidden)
+  const [speed,setSpeed]=useState(1)
+  const countdown=useRef<HTMLElement>(null)
   const remaining=useRef(seconds*1000)
   const complete=step===order.length
   const playing=!complete && !paused && !hidden
@@ -41,17 +43,19 @@ export function TourBar({step,paused,move,toggle,stop,replay,explore}:Props) {
     document.addEventListener('visibilitychange',update)
     return ()=>document.removeEventListener('visibilitychange',update)
   },[])
-  // Pausing, inspecting a panel or leaving the tab preserves the current stop's time.
+  // Track time at 1× so changing speed or pausing preserves the current position.
   useEffect(()=>{remaining.current=seconds*1000},[step])
   useEffect(()=>{
     if(!playing) return
+    // Reduced motion disables the CSS animation, so the timer drives navigation.
+    countdown.current?.getAnimations()[0]?.updatePlaybackRate(speed)
     const start=performance.now()
-    const timer=setTimeout(()=>move(step+1),remaining.current)
+    const timer=setTimeout(()=>move(step+1),remaining.current/speed)
     return ()=>{
       clearTimeout(timer)
-      remaining.current=Math.max(0,remaining.current-(performance.now()-start))
+      remaining.current=Math.max(0,remaining.current-(performance.now()-start)*speed)
     }
-  },[step,playing,move])
+  },[step,playing,move,speed])
 
   const action=complete?'Replay tour':playing?'Pause tour':'Resume tour'
   return <div className="tour" role="region" aria-label="Workflow tour">
@@ -59,7 +63,7 @@ export function TourBar({step,paused,move,toggle,stop,replay,explore}:Props) {
       {order.map((section,i)=>
         <button key={section} onClick={()=>move(i)} title={sections[section].name}
           aria-label={'Jump to '+sections[section].name} aria-current={i===step?'step':undefined}>
-          <span>{i<step?<i/>:i===step?<i className="countdown" style={{
+          <span>{i<step?<i/>:i===step?<i ref={countdown} className="countdown" style={{
             animationDuration:seconds+'s',animationPlayState:playing?'running':'paused'
           }}/>:null}</span>
         </button>)}
@@ -78,6 +82,13 @@ export function TourBar({step,paused,move,toggle,stop,replay,explore}:Props) {
       </button>}
     </div>
     <div className="tourControls">
+      <div className="speed">
+        <select aria-label="Playback speed" title="Playback speed" value={speed}
+          onChange={e=>setSpeed(Number(e.target.value))}>
+          {[1,1.25,1.5,2].map(rate=><option key={rate} value={rate}>{rate}×</option>)}
+        </select>
+        <ChevronDown aria-hidden="true"/>
+      </div>
       <button disabled={step===0} aria-label="Previous stop" title="Previous stop" onClick={()=>move(step-1)}><ChevronLeft/></button>
       {complete?<button className="forward" onClick={()=>explore('contact')}>Contact <ArrowUpRight/></button>:
         <button className="forward" aria-label={last?'Finish tour':'Next stop'} onClick={()=>move(step+1)}>

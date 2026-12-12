@@ -19,7 +19,7 @@ Open [the local site](http://127.0.0.1:5188/). Run `npm run build` for type chec
 
 - Tap the Vin logo to light up the dotted i and send a pulse through the current view. The effect keeps your place in the tour or list.
 - Select any node or list row to open its details. Copy the URL for a direct link like [Experience](http://127.0.0.1:5188/#experience). Escape closes the panel.
-- **Run workflow** starts a guided tour. Pause or resume, use Previous and Next, or select a segment of the progress bar to jump to a stop. Opening a section pauses the tour. Replay it at the end.
+- **Run workflow** starts a guided tour. Pause or resume, use Previous and Next, or select a segment of the progress bar to jump to a stop. Opening a section pauses the tour. Use the playback speed menu to switch between 1×, 1.25×, 1.5× and 2× without losing your place. Replay keeps your selected speed.
 - Experience, Projects and Technical Skills open with their entries collapsed. Select a heading to expand it. The system setting for reduced motion disables tap sparkles and animation.
 - Drag the desktop canvas to pan and use the lower left controls to zoom or fit it. On phones the branches reflow vertically.
 
