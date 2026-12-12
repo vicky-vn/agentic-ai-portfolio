@@ -10,7 +10,7 @@ type Layout=Record<Section,Box>
 type Line={d:string; from:Section; to:Section; end:Point; vertical?:boolean}
 type Props={select:(id:Section)=>void; current:Section|null}
 const interval = 5500
-const pairs:[Section,Section][]=[['experience','projects'],['skills','agentic-ai'],['education','certifications']]
+const rows:([Section]|[Section,Section])[]=[['experience','projects'],['skills'],['education','certifications']]
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
 
 // All port positions and wires are calculated in the same coordinate space as the buttons.
@@ -24,8 +24,8 @@ function layout(width:number,height:number,compact:boolean) {
   const left=compact?width/2:aboutWidth/2+16
   boxes.about={x:left,y:startY,w:aboutWidth,h:compact?118:clamp(width*.247,241,306)}
   boxes.contact=compact?{x:width/2,y:height-39,w:204,h:70}:{x:width*.918,y:mid,w:side,h:side}
-  const at=(n:number,col:number)=>({
-    x:width*(compact ? (col===0 ? .262 : .738) : (col===0 ? .419 : .668)),
+  const at=(n:number,col:0|1|2)=>({
+    x:width*(compact ? [.262,.5,.738] : [.419,.5435,.668])[col],
     y:compact ? 206+n*((height-396)/2) : mid+height*(n-1)*.339,
     w:side,h:side,
   })
@@ -34,8 +34,9 @@ function layout(width:number,height:number,compact:boolean) {
     const x=a.x+a.w/2, right=b.x-b.w/2, offset=(right-x)*.52
     edges.push({from,to,d:'M'+x+' '+a.y+' C'+(x+offset)+' '+a.y+' '+(right-offset)+' '+b.y+' '+right+' '+b.y,end:{x:right,y:b.y}})
   }
-  pairs.forEach(([a,b],i)=>{
-    const first=boxes[a]=at(i,0), last=boxes[b]=at(i,1)
+  rows.forEach(([a,b=a],i)=>{
+    const first=boxes[a]=at(i,a===b ? 1 : 0)
+    const last=a===b ? first : (boxes[b]=at(i,2))
     if(compact) {
       const x=first.x-side/2,y=first.y,rail=width*.058
       const end={x:width/2,y:height-74}
@@ -46,13 +47,13 @@ function layout(width:number,height:number,compact:boolean) {
       horizontal('about',a)
       horizontal(b,'contact')
     }
-    horizontal(a,b)
+    if(a!==b) horizontal(a,b)
   })
   return {boxes,edges}
 }
 
 function pathFor(id:Section|null) {
-  return id ? pairs.find(pair=>pair.includes(id)) : undefined
+  return id ? rows.find(row=>row.includes(id)) : undefined
 }
 
 function Wires({edges,active,ran}:{edges:Line[];active:Section|null;ran:Section[]}) {

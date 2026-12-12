@@ -42,12 +42,6 @@ function Details({id}:{id:Section}) {
       <h3>{group.title}</h3>
       <Tags items={group.tools.concat(group.moreTools??[])}/>
     </article>)
-    case 'agentic-ai': return <>
-      <p>{p.intro}</p>
-      <div className="process">{p.focus.notes.map((note,i)=>
-        <article key={note.name}><b>0{i+1}</b><div><h3>{note.name}</h3><p>{note.text}</p></div></article>)}</div>
-      <Tags items={p.focus.tools}/>
-    </>
     case 'projects': return p.projects.map(project=>
       <article key={project.id}><h3>{project.title}</h3>
         <p>{project.description}</p>

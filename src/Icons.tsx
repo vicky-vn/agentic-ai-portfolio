@@ -1,13 +1,12 @@
 import { useId } from 'react'
 
-export type GlyphName = 'experience' | 'skills' | 'education' | 'projects' | 'agentic-ai' | 'certifications' | 'contact' | 'about'
+export type GlyphName = 'experience' | 'skills' | 'education' | 'projects' | 'certifications' | 'contact' | 'about'
 
 const colors = {
   experience: ['#ffb445','#fe611c','#b33405'],
   skills: ['#61bfff','#167aea','#0944ae'],
   education: ['#ffcb56','#f69c08','#bb5105'],
   projects: ['#3adbbb','#00a488','#006653'],
-  'agentic-ai': ['#ffb46a','#ff641a','#be3905'],
   certifications: ['#75beff','#267ff6','#1046af'],
   contact: ['#4fd7be','#09a991','#006253'],
   about: ['#ffb46a','#ff641a','#be3905'],
@@ -58,15 +57,6 @@ export function Glyph({name}:{name:GlyphName}) {
       <rect x="10" y="21" width="44" height="21" rx="3" fill="#c6f9de"/>
       <path d="M4 32q-1-7 6-7h46q6 0 5 6l-3 17q-1 6-7 6H11q-6 0-6-6Z" fill={paint}/>
       <path d="M26 39h13" stroke="white" strokeLinecap="round" strokeWidth="4"/>
-    </>}
-    {name==='agentic-ai' && <>
-      <path d="M32 9v13" stroke={dark} strokeWidth="4"/>
-      <circle cx="32" cy="8" r="5" fill={paint}/>
-      <rect x="1" y="30" width="62" height="16" rx="5" fill={dark}/>
-      <rect x="6" y="17" width="52" height="39" rx="14" fill={dark}/>
-      <rect x="6" y="15" width="52" height="39" rx="14" fill={paint}/>
-      <rect x="12" y="23" width="40" height="24" rx="10" fill="#242424" stroke="#ffcc91" strokeWidth="1.5"/>
-      <g className="eyes" fill="#fff2ca"><rect x="21" y="30" width="6" height="10" rx="3"/><rect x="37" y="30" width="6" height="10" rx="3"/></g>
     </>}
     {name==='certifications' && <>
       <path d="m17 36-6 23 11-4 6 6 5-20 5 20 6-6 10 4-6-24Z" fill={dark}/>

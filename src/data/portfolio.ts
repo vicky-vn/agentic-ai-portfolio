@@ -31,7 +31,6 @@ type Portfolio = {
   location: string
   years: number
   about: string[]
-  focus: SkillGroup & { notes: { name: string; text: string }[] }
   skills: SkillGroup[]
   experience: PortfolioEntry[]
   education: PortfolioEntry[]
@@ -52,16 +51,6 @@ export const portfolio: Portfolio = {
     'I work with a leading AI client at Accenture, investigating enterprise issues across application code, SDKs, and APIs. I built a Python and FastAPI tool that replays failed requests and flags errors.',
     'That work shapes what I’m building now. I’m exploring how agents can choose the right diagnostic tool, evaluate the evidence, and know when to involve a person.',
   ],
-  focus: {
-    id: 'agentic-ai',
-    title: 'Agentic AI skills I’m building',
-    notes: [
-      {name:'Plan an investigation',text:'Break an API failure into checks the agent can perform. Start with the request, the response, and the contract the endpoint expects.'},
-      {name:'Choose a tool',text:'Use schema validation for malformed requests. For a rate limit, inspect the retry window before making another call.'},
-      {name:'Verify or hand off',text:'Check the result against the original failure. When evidence is missing, stop and pass the trace to an engineer.'},
-    ],
-    tools: ['Task planning', 'Tool selection', 'Schema validation', 'Retry policies', 'Human handoff'],
-  },
   skills: [
     {
       id: 'languages-frameworks',
