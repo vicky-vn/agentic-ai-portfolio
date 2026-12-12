@@ -31,25 +31,29 @@ function Details({id}:{id:Section}) {
         <a href={resumeUrl} download><Download/>Download PDF</a>
       </div>
     </>
-    case 'experience': return p.experience.map((job,i)=>
-      <details key={job.id} className="job" open={i===0}>
+    case 'experience': return p.experience.map(job=>
+      <details key={job.id} className="entry">
         <summary><Logo entry={job}/><div><h3>{job.organization}</h3><p>{job.title}</p><small>{job.period}</small></div><ChevronDown/></summary>
         <div className="history"><p>{job.description}</p>
           <ul>{job.highlights?.map(text=><li key={text}>{text}</li>)}</ul>
           <Tags items={job.tags}/>
         </div>
       </details>)
-    case 'skills': return p.skills.map(group=><article key={group.id}>
-      <h3>{group.title}</h3>
-      <Tags items={group.tools.concat(group.moreTools??[])}/>
-    </article>)
+    case 'skills': return p.skills.map(group=>
+      <details className="entry" key={group.id}>
+        <summary><h3>{group.title}</h3><ChevronDown/></summary>
+        <div className="history"><Tags items={group.tools.concat(group.moreTools??[])}/></div>
+      </details>)
     case 'projects': return p.projects.map(project=>
-      <article key={project.id}><h3>{project.title}</h3>
-        <p>{project.description}</p>
-        {project.highlights && <ul>{project.highlights.map(text=><li key={text}>{text}</li>)}</ul>}
-        <Tags items={project.tags}/>
-        {project.links?.map(link=><a className="repo" key={link.href} href={link.href} {...external}><Github/>{link.label}<ArrowUpRight/></a>)}
-      </article>)
+      <details className="entry" key={project.id}>
+        <summary><div><h3>{project.title}</h3><small>{project.tags?.slice(0,3).join(' · ')}</small></div><ChevronDown/></summary>
+        <div className="history">
+          <p>{project.description}</p>
+          {project.highlights && <ul>{project.highlights.map(text=><li key={text}>{text}</li>)}</ul>}
+          <Tags items={project.tags}/>
+          {project.links?.map(link=><a className="repo" key={link.href} href={link.href} {...external}><Github/>{link.label}<ArrowUpRight/></a>)}
+        </div>
+      </details>)
     case 'education': return p.education.map(item=>
       <article className="credential" key={item.id}><Logo entry={item}/><div><h3>{item.title}</h3><p>{item.organization}</p><small>{item.period}</small></div></article>)
     case 'certifications': return p.certifications.map(item=>
@@ -88,8 +92,10 @@ export function Drawer({current,close,select}:Props) {
     }
     setLast(current)
     scroll.current!.scrollTop=0
-    if(el.open) return
     setExpanded(false)
+    if(el.open) return
+    // A fast reopen can interrupt the exit before the old details unmount.
+    el.querySelectorAll('details[open]').forEach(entry=>entry.removeAttribute('open'))
     const source=document.querySelector(`[data-section="${current}"]`)?.getBoundingClientRect()
     if(source && source.bottom>0 && source.top<innerHeight) {
       el.style.setProperty('--from-x',source.left+source.width/2+'px')

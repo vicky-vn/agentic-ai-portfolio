@@ -1,9 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 56">
-  <style>@media (prefers-color-scheme: dark) { g { fill:#f8f6f0 } }</style>
+  <style>
+    :root { color:#161719 }
+    @media (prefers-color-scheme:dark) { :root { color:#f8f6f0 } }
+  </style>
   <title>ViN</title>
-  <path fill="#ff6718" d="M2 39 99 34 95 47 0 51Z"/>
-  <g fill="#202020" transform="translate(5 0) skewX(-6)">
-    <path d="M0 7h10.5l7.5 26 7.5-26H36L24 45H12zM38 19h10v26H38zM53 7h11l17 22V7h10v38H81L63 23v22H53z"/>
-    <circle cx="43" cy="10" r="5"/>
+  <g id="vin" fill="currentColor">
+    <path fill="#ff6718" d="M2 46 99 40 96 49 0 54Z"/>
+    <g transform="translate(5 -2) skewX(-6)">
+      <path d="M0 7h10.5l7.5 26 7.5-26H36L24 45H12zM38 19h10v26H38zM53 7h11l17 22V7h10v38H81L63 23v22H53z"/>
+      <circle cx="43" cy="10" r="5"/>
+    </g>
   </g>
 </svg>

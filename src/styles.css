@@ -69,8 +69,8 @@ h1,h2,h3 {font-family:var(--title);letter-spacing:-.04em;line-height:1.08}
 ::selection {background:#ffd6bc;color:#222}
 header,nav,nav button,.headerActions,.solid,.social,.tools,.run,.hint,.canvasFoot,.tour,.tourControls,.drawerTitle,.drawerFoot,.identity,.credential,.channel,.files,.files a,.repo,.iconBtn,.profileRow,.aboutLink,summary {display:flex;align-items:center}
 header {height:var(--header);position:sticky;top:0;z-index:4;justify-content:space-between;background:color-mix(in srgb,var(--panel) 94%,transparent);border-bottom:1px solid var(--line);backdrop-filter:blur(20px);padding:0 clamp(22px,3.6vw,62px)}
-.brand img {width:68px;transition:.32s}
-.brand:hover img {transform:rotate(-5deg) scale(1.05)}
+.brand svg {width:68px;height:auto;transition:.32s}
+.brand:hover svg {transform:rotate(-5deg) scale(1.05)}
 nav {position:absolute;left:50%;translate:-50%;padding:4px;border:1px solid var(--line);background:var(--wash);border-radius:11px;gap:3px}
 nav button {gap:8px;padding:9px 16px;font-weight:560;font-size:14px;border-radius:7px;color:var(--muted)}
 nav svg {width:17px;height:17px;stroke-width:2}
@@ -126,8 +126,9 @@ nav [aria-pressed=true] svg {color:var(--accent)}
 .nodeName small {font-size:clamp(12px,1.06vw,14px);letter-spacing:-.015em;color:var(--muted)}
 .node[data-active=true] .nodeName strong,.node:hover .nodeName strong {color:var(--deep)}
 .about {border-radius:22px;padding:clamp(16px,1.8vw,27px) 10px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;background:var(--panel);box-shadow:0 4px 0 var(--edge),0 15px 38px #5243240d}
-.portrait {position:relative;height:44%;aspect-ratio:1;isolation:isolate}
-.portrait img {width:100%;height:100%;border-radius:50%;object-fit:cover}
+.portrait {position:relative;flex:none;height:44%;aspect-ratio:1;isolation:isolate}
+.portraitCrop {position:absolute;inset:0;border-radius:50%;overflow:hidden}
+.portraitCrop img {position:absolute;width:152%;height:152%;left:-19%;top:-3%;object-fit:cover}
 .portrait::before {content:'';position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(var(--signal) 0 20%,#ffdcc9 20% 73%,#ff7931 73% 81%,#ffdcc9 81% 100%);mask:radial-gradient(closest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));animation:turn 9s linear infinite;z-index:-1}
 @keyframes turn {to {rotate:1turn}}
 .portrait span {position:absolute;bottom:-1px;right:-4px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--panel);background:var(--signal);color:white;width:32%;aspect-ratio:1}
@@ -150,27 +151,67 @@ h1 {font-size:clamp(20px,1.91vw,26px);letter-spacing:-.058em}
 .tools span {font-size:13px;font-variant-numeric:tabular-nums;min-width:38px;text-align:center}
 .hint {left:auto;right:3.6%;gap:8px;font-size:14px;color:var(--muted);letter-spacing:-.02em}
 .hint svg {width:18px;height:18px}
-.run,.playing {background:#e8490c;color:white}
-.run {gap:11px;font-size:16px;font-weight:610;height:52px;padding:0 25px;box-shadow:inset 0 1px 0 #ffab7f,0 2px 0 #ad3102,0 7px 20px #dc451322}
+.run,.playing {background:#d84109;color:white}
+.run {
+  position:relative;overflow:hidden;gap:10px;font-size:16px;font-weight:610;height:52px;padding:0 15px 0 20px;
+  background:linear-gradient(125deg,#e64b09,#c73304);
+  box-shadow:inset 0 1px 0 #ffab7f,0 2px 0 #ad3102,0 7px 20px #dc451322;
+}
 .run svg {width:17px;height:17px}
-.run:hover,.playing:hover {background:#ce3d06;transform:translateY(-2px)}
+.run span {font-size:12px;font-weight:560;padding:5px 8px;border-radius:6px;background:#70170054}
+.run::after {
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(110deg,transparent 32%,#fff4 50%,transparent 68%);
+  animation:sweep 5s ease-in-out infinite;
+}
+@keyframes sweep {0%,65% {translate:-100%} 95%,100% {translate:100%}}
+.run:hover,.playing:hover {background-color:#c73806;transform:translateY(-2px)}
 .run:active {transform:translateY(2px)}
-.tour {position:relative;overflow:hidden;padding:12px 15px;border-radius:14px;background:var(--panel);border:1px solid var(--line);box-shadow:0 5px 32px #49362417;gap:17px;width:min(760px,95%);animation:pop .3s}
-.progress {position:absolute;display:flex;inset:auto 0 0;height:3px}
-.progress i {background:var(--signal)}
-.countdown {transform-origin:left;animation:advance linear both}
+
+/* Keep the current node and the signal travelling to it in focus. */
+.running .wires g:not(.energized) .spark {display:none}
+.running .energized .spark {stroke-dasharray:12 88;animation:signal 1.8s ease-in-out infinite}
+@keyframes signal {from {stroke-dashoffset:12} to {stroke-dashoffset:-88}}
+.running .node[data-active=true]::before {
+  content:'';position:absolute;inset:-4px;border:2px solid var(--signal);border-radius:inherit;
+  pointer-events:none;animation:beacon 1.8s ease-out infinite;
+}
+@keyframes beacon {0%,44% {opacity:0} 50% {opacity:.68} 100% {inset:-12px;opacity:0}}
+.running .node[data-active=true] .glyph {animation:arrive .54s cubic-bezier(.16,.9,.3,1.4)}
+@keyframes arrive {from {scale:.68;rotate:-14deg}}
+.tick {animation:checkIn .38s cubic-bezier(.14,.75,.3,1.55)}
+@keyframes checkIn {from {scale:0;rotate:-30deg}}
+.running[data-paused=true] .spark,.running[data-paused=true] .node[data-active=true]::before {animation-play-state:paused}
+.running .viewport {height:calc(100% - 110px)}
+.running .canvasFoot {height:110px;padding-bottom:10px}
+.tour {
+  position:relative;padding:27px 16px 12px;border-radius:16px;background:var(--panel);
+  border:1px solid var(--line);box-shadow:0 6px 32px #49362417;gap:16px;
+  width:min(840px,95%);min-height:96px;animation:pop .35s cubic-bezier(.2,.85,.3,1);
+}
+.timeline {position:absolute;inset:1px 13px auto;display:flex}
+.timeline button {flex:1;height:26px;padding:0 3px;border-radius:5px}
+.timeline span,.timeline i {display:block;height:4px;background:var(--line);border-radius:5px;overflow:hidden}
+.timeline [aria-current] span {background:color-mix(in srgb,var(--signal) 28%,var(--panel))}
+.timeline button:hover span {background:var(--port);height:6px}
+.timeline i {background:#32a47a}
+.timeline .countdown {background:var(--signal);transform-origin:left;animation:advance linear both}
 @keyframes advance {from {transform:scaleX(0)} to {transform:scaleX(1)}}
-.tourControls {margin-left:auto}
-.tourControls button:last-child {margin-left:6px}
-.playing {flex:none}
-.playing svg {width:15px;height:15px}
-.snippet {text-align:left;animation:pop .3s}
-.snippet strong {font-size:15px}
-.snippet svg {display:inline-block;vertical-align:middle;width:16px;height:16px}
+.tourText {flex:1}
+.snippet {display:block;text-align:left;animation:pop .32s}
+.snippet strong {font-size:16px;letter-spacing:-.02em}
+.snippet svg {display:inline-block;vertical-align:middle;width:16px;height:16px;color:var(--deep)}
 .snippet b {font:600 12px monospace;color:var(--deep);margin-right:9px}
-.snippet span {display:block;color:var(--muted);font-size:13px;margin-top:4px;line-height:1.42}
-.snippet:hover strong {color:var(--deep)}
-@keyframes pop {from {opacity:0;transform:translateY(8px)}}
+.snippet span {display:block;color:var(--copy);font-size:13px;margin-top:4px;line-height:1.38}
+button.snippet:hover strong {color:var(--deep)}
+@keyframes pop {from {opacity:0;transform:translateY(10px)}}
+.playing {flex:none;width:42px;height:42px;border-radius:50%}
+.playing svg {width:17px;height:17px}
+.tourControls {margin-left:auto;gap:6px}
+.tourControls button {width:38px;height:38px}
+.tourControls button.forward {width:auto;display:flex;gap:4px;padding:0 10px 0 14px;background:var(--wash);font-size:14px;font-weight:600}
+.forward svg {width:17px;height:17px}
+.tourControls button:last-child {color:var(--muted)}
 
 /* Inspector and straight-through list */
 html:has(dialog[open]) {overflow:hidden}
@@ -255,7 +296,7 @@ dialog[open]::backdrop {opacity:1}
 .repo {margin-top:18px;width:fit-content}
 .repo:hover,.files a:not(.solid):hover {color:var(--accent)}
 .files svg,.repo svg {width:16px;height:16px}
-article+article,.job+.job,.channel+.channel,.badge+.badge {border-top:1px solid var(--line)}
+article+article,.entry+.entry,.channel+.channel,.badge+.badge {border-top:1px solid var(--line)}
 article+article {padding-top:24px;margin-top:24px}
 summary {list-style:none;gap:14px;padding:20px 0}
 summary::-webkit-details-marker {display:none}
@@ -263,14 +304,16 @@ summary svg,.channel svg:last-child,.badge svg {margin-left:auto;transition:.25s
 summary:hover,.badge:hover,.channel:hover {color:var(--deep)}
 details[open] summary svg {transform:rotate(180deg)}
 summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-height:1.4!important}
-.job:first-child,.badge:first-child {margin-top:-16px}
+.entry:first-child,.badge:first-child {margin-top:-16px}
 .history {padding-bottom:24px}
+.history .tags:first-child {margin-top:0}
+.entry summary small {display:block;margin-top:4px}
 @supports (interpolate-size:allow-keywords) and selector(details::details-content) {
-  .job::details-content {
+  .entry::details-content {
     interpolate-size:allow-keywords;height:0;opacity:0;overflow:clip;
     transition:height .38s cubic-bezier(.22,.8,.25,1),opacity .25s,content-visibility .38s allow-discrete;
   }
-  .job[open]::details-content {height:auto;opacity:1}
+  .entry[open]::details-content {height:auto;opacity:1}
 }
 .history p {margin:0}
 .logo {width:55px;height:55px;object-fit:contain;padding:5px;border-radius:12px;border:1px solid #ebe8df;flex:none;background:white}
@@ -310,8 +353,9 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
   .canvasFoot {height:80px;padding-bottom:10px}
   .nodeName {padding-top:12px;gap:3px}
   .run {height:46px}
-  .running .viewport {height:calc(100% - 92px)}
-  .tour {padding:9px 14px}
+  .running .viewport {height:calc(100% - 100px)}
+  .running .canvasFoot {height:100px}
+  .tour {min-height:90px;padding:24px 14px 8px}
 }
 @media(min-width:760px) and (max-width:980px) {
   .board {width:97%}
@@ -326,7 +370,7 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
 @media(max-width:759px) {
   :root {--header:64px}
   header {padding:0 4%}
-  .brand img {width:49px}
+  .brand svg {width:49px}
   .social,.resume svg:first-child {display:none}
   .themeToggle.iconBtn {width:36px;height:36px}
   .headerActions {gap:7px}
@@ -335,7 +379,7 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
   nav svg {width:15px;height:15px}
   .resume {font-size:12.5px;padding:0 10px;min-height:35px;gap:5px;margin:0}
   .canvas {height:auto;min-height:calc(100dvh - var(--header));overflow:visible;background-size:16px 16px}
-  .viewport {touch-action:auto;cursor:auto;overflow-x:clip;height:auto;padding:18px 0 9px}
+  .viewport,.running .viewport {touch-action:auto;cursor:auto;overflow-x:clip;height:auto;padding:18px 0 9px}
   .board {width:min(100%,510px);height:clamp(675px,calc(100dvh - 170px),840px)}
   .node {border-width:1px}
   .nodeName {padding-top:10px;gap:2px}
@@ -357,12 +401,15 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
   .canvasFoot {height:79px;padding:9px 0 14px;position:sticky;background:linear-gradient(transparent,var(--paper) 30%);bottom:0;z-index:2}
   .run {height:45px;font-size:14px;gap:8px}
   .tools,.hint {display:none}
-  .running .canvasFoot {height:145px;padding-bottom:7px}
+  .running .canvasFoot {height:auto;min-height:156px;padding:9px 0}
+  .running .board {height:clamp(588px,calc(100dvh - 256px),840px)}
+  .running .node {scroll-margin-bottom:100px}
   .canvas:has(.node:focus-visible) .node {scroll-margin-block:125px 200px}
-  .tour {padding:11px 14px;gap:8px;display:grid;grid-template-columns:auto 1fr;align-items:center}
-  .snippet {grid-column:span 2;grid-row:1}
+  .tour {padding:28px 14px 10px;gap:9px;display:grid;grid-template-columns:auto 1fr;max-width:510px}
+  .tourText {grid-column:span 2;grid-row:1;min-height:58px}
+  .timeline {inset:2px 10px auto}
   .snippet span {font-size:12px}
-  .tourControls button,.playing {width:36px;height:32px}
+  .tourControls button,.playing {width:40px;height:40px}
   dialog:not(.expanded) {height:88dvh;border-radius:22px 22px 0 0}
   .drawerTitle,.drawerFoot {padding:15px 18px;gap:10px}
   .drawerTitle .glyph {width:34px}
@@ -395,7 +442,7 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
 @media(max-width:365px) {
   header {padding:0 10px}
   nav button {padding:8px}
-  .brand img {width:44px}
+  .brand svg {width:44px}
   .about {padding-inline:14px;column-gap:14px;grid-template-columns:62px 1fr}
   .about h1 {font-size:18px}
   .drawerTitle .glyph {display:none}
@@ -404,7 +451,30 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::after,*::before,dialog::backdrop {animation:none!important;transition:none!important}
-  .job::details-content {transition:none!important}
+  .entry::details-content {transition:none!important}
   .spark {display:none}
   .countdown {transform:none}
+}
+
+/* Pointer feedback stays out of the layout and the hit testing path. */
+.sparkles {
+  position:fixed;inset:auto;margin:0;padding:0;border:0;width:0;height:0;overflow:visible;
+  z-index:10;pointer-events:none;background:transparent;color:var(--signal);
+}
+.sparkles::before {
+  content:'';position:absolute;inset:-14px;border:1.5px solid;border-radius:50%;
+  animation:ripple .39s ease-out both;
+}
+.sparkles i {
+  position:absolute;inset:-6px;background:currentColor;
+  clip-path:polygon(50% 0,63% 35%,100% 50%,63% 65%,50% 100%,37% 65%,0 50%,37% 35%);
+  animation:twinkle .58s cubic-bezier(.16,.7,.28,1) both;
+}
+.sparkles i:nth-child(even) {inset:-4px;color:#ffad32;animation-duration:.45s}
+.sparkles i:nth-child(3n) {color:var(--ink)}
+@keyframes ripple {from {scale:.25;opacity:.9} to {scale:1.9;opacity:0}}
+@keyframes twinkle {
+  from {transform:rotate(var(--angle)) translateY(4px) scale(.4)}
+  32% {opacity:1;transform:rotate(var(--angle)) translateY(calc(var(--distance)*.76)) scale(1.25)}
+  to {opacity:0;transform:rotate(var(--angle)) translateY(var(--distance)) rotate(80deg) scale(.1)}
 }

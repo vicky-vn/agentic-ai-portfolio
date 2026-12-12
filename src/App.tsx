@@ -5,6 +5,7 @@ import brandUrl from './favicon.svg?no-inline'
 import { Glyph } from './Icons'
 import { Workflow } from './Workflow'
 import { ThemeToggle } from './ThemeToggle'
+import { useSparkles } from './useSparkles'
 import { useReveal } from './useReveal'
 import { Drawer } from './Details'
 import { order, sections, type Section } from './sections'
@@ -32,6 +33,7 @@ function ListView({select}:{select:(id:Section)=>void}) {
 }
 
 export function App() {
+  useSparkles()
   const [{list,current},setRoute]=useState(readRoute)
   useEffect(()=>{
     function update(){setRoute(readRoute())}
@@ -54,7 +56,9 @@ export function App() {
 
   return <>
     <header>
-      <a className="brand" href="#home" aria-label={fullName+' home'}><img alt="ViN" src={brandUrl}/></a>
+      <a className="brand" href="#home" aria-label={fullName+' home'}>
+        <svg viewBox="0 0 100 56" aria-hidden="true"><use href={brandUrl+'#vin'}/></svg>
+      </a>
       <nav aria-label="Portfolio view">
         <button onClick={()=>navigate(false)} aria-pressed={!list}><FlowIcon/>Workflow</button>
         <button onClick={()=>navigate(true)} aria-pressed={list}><List/>List</button>

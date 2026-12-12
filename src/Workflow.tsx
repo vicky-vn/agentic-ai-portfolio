@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { ArrowUpRight, Check, ChevronLeft, ChevronRight, Maximize, Minus, MousePointerClick, Pause, Play, Plus, X, Zap } from 'lucide-react'
+import { ArrowUpRight, Check, Maximize, Minus, MousePointerClick, Play, Plus, Zap } from 'lucide-react'
+import { TourBar, tourDuration } from './TourBar'
 import { Glyph } from './Icons'
 import { portfolio as p, fullName, profilePictureUrl } from './data/portfolio'
 import { order, sections, type Section } from './sections'
@@ -9,7 +10,6 @@ type Box=Point & {w:number; h:number}
 type Layout=Record<Section,Box>
 type Line={d:string; from:Section; to:Section; end:Point; vertical?:boolean}
 type Props={select:(id:Section)=>void; current:Section|null}
-const interval = 5500
 const rows:([Section]|[Section,Section])[]=[['experience','projects'],['skills'],['education','certifications']]
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n))
 
@@ -24,9 +24,12 @@ function layout(width:number,height:number,compact:boolean) {
   const left=compact?width/2:aboutWidth/2+16
   boxes.about={x:left,y:startY,w:aboutWidth,h:compact?118:clamp(width*.247,241,306)}
   boxes.contact=compact?{x:width/2,y:height-39,w:204,h:70}:{x:width*.918,y:mid,w:side,h:side}
+  // Leave space for the two lines of text above the mobile return wire.
+  const firstRow=clamp(height-414,190,206)
+  const rowGap=(height-190-firstRow)/2
   const at=(n:number,col:0|1|2)=>({
     x:width*(compact ? [.262,.5,.738] : [.419,.5435,.668])[col],
-    y:compact ? 206+n*((height-396)/2) : mid+height*(n-1)*.339,
+    y:compact ? firstRow+n*rowGap : mid+height*(n-1)*.339,
     w:side,h:side,
   })
   const horizontal=(from:Section,to:Section)=>{
@@ -56,15 +59,16 @@ function pathFor(id:Section|null) {
   return id ? rows.find(row=>row.includes(id)) : undefined
 }
 
-function Wires({edges,active,ran}:{edges:Line[];active:Section|null;ran:Section[]}) {
+function Wires({edges,active,ran,tour}:{edges:Line[];active:Section|null;ran:Section[];tour:boolean}) {
   const path=pathFor(active)
   return <svg className="wires" aria-hidden="true">
     {edges.map(({from,to,d,end,vertical},i)=>{
-      const selected=active && (!path || path.includes(from) || path.includes(to))
+      const selected=tour ? to===active || (active==='about' && from==='about')
+        : active && (!path || path.includes(from) || path.includes(to))
       const complete=ran.includes(from)&&ran.includes(to)
       return <g key={from+to} className={selected?'energized':complete?'passed':''}>
         <path d={d} className="wire"/>
-        <path d={d} pathLength="100" className="spark" style={{animationDelay:-(i%3)*.98+'s'}}/>
+        <path d={d} pathLength="100" className="spark" style={{animationDelay:tour?'0s':-(i%3)*.98+'s'}}/>
         <path d="M-15 -4.6L-6 0L-15 4.6Z" transform={'translate('+end.x+' '+end.y+') rotate('+(vertical?90:0)+')'} fill="currentColor"/>
       </g>
     })}
@@ -73,7 +77,10 @@ function Wires({edges,active,ran}:{edges:Line[];active:Section|null;ran:Section[
 
 function NodeContent({id}:{id:Section}) {
   return id==='about'?<>
-    <div className="portrait"><img src={profilePictureUrl} alt=""/><span><Zap fill="currentColor"/></span></div>
+    <div className="portrait">
+      <div className="portraitCrop"><img src={profilePictureUrl} alt=""/></div>
+      <span><Zap fill="currentColor"/></span>
+    </div>
     <div className="who"><h1>{fullName}</h1><span>{p.role}</span></div>
     <div className="aboutLink">About me <ArrowUpRight/></div>
   </>:<>
@@ -82,47 +89,33 @@ function NodeContent({id}:{id:Section}) {
   </>
 }
 
-function TourBar({step,paused,move,toggle,stop,select}:{
-  step:number;paused:boolean;move:(n:number)=>void;toggle:()=>void;stop:()=>void;select:()=>void
-}) {
-  const item=sections[order[step]]
-  return <div className="tour">
-    <div className="progress" key={step+(paused?'p':'r')} aria-hidden="true">
-      <i style={{width:(100*step/order.length)+'%'}}/>
-      {!paused && <i className="countdown" style={{width:(100/order.length)+'%',animationDuration:interval+'ms'}}/>}
-    </div>
-    <button className="playing" aria-label={paused?'Resume tour':'Pause tour'} onClick={toggle}>{paused?<Play fill="currentColor"/>:<Pause fill="currentColor"/>}</button>
-    <button className="snippet" key={step} onClick={select} aria-label={'Explore '+item.name}>
-      <b>{step+1} / {order.length}</b><strong>{item.name} <ArrowUpRight/></strong>
-      <span>{item.summary}</span>
-    </button>
-    <div className="tourControls">
-      <button disabled={step===0} aria-label="Previous stop" onClick={()=>move(step-1)}><ChevronLeft/></button>
-      <button aria-label={step===order.length-1?'Finish tour':'Next stop'} onClick={()=>move(step+1)}>{step===order.length-1?<Check/>:<ChevronRight/>}</button>
-      <button aria-label="End tour" onClick={stop}><X/></button>
-    </div>
-  </div>
-}
-
 export function Workflow({select,current}:Props) {
   const board=useRef<HTMLDivElement>(null)
   const [{width,height,compact},setSize]=useState({width:1100,height:540,compact:false})
+  const runButton=useRef<HTMLButtonElement>(null)
   const [hover,setHover]=useState<Section|null>(null)
   const [step,setStep]=useState<number|null>(null)
   const [paused,setPaused]=useState(false)
-  const [hidden,setHidden]=useState(document.hidden)
   const [zoom,setZoom]=useState(1)
   const [pan,setPan]=useState({x:0,y:0})
   const drag=useRef<Point|null>(null)
   const tour=step!==null
-  const active=current??(tour?order[step]:hover)
+  const active=current??(tour?order[step]??null:hover)
   const visited=tour?order.slice(0,step):[]
   const {boxes,edges}=layout(width,height,compact)
   function reset(){setZoom(1);setPan({x:0,y:0})}
-  function move(n:number){setStep(n<order.length?n:null)}
   function start(){reset();setHover(null);setStep(0);setPaused(false)}
-  function stop(){setStep(null);setHover(null)}
-  function inspect(id:Section){setPaused(true);setHover(null);select(id)}
+  function stop(){
+    setStep(null)
+    setHover(null)
+    setPaused(false)
+    requestAnimationFrame(()=>runButton.current?.focus({preventScroll:true}))
+  }
+  function inspect(id:Section){
+    if(tour) setPaused(true)
+    setHover(null)
+    select(id)
+  }
   useLayoutEffect(()=>{
     const el=board.current!
     const observer=new ResizeObserver(()=>{
@@ -133,16 +126,6 @@ export function Workflow({select,current}:Props) {
     observer.observe(el)
     return ()=>observer.disconnect()
   },[])
-  useEffect(()=>{
-    const update=()=>setHidden(document.hidden)
-    document.addEventListener('visibilitychange',update)
-    return ()=>document.removeEventListener('visibilitychange',update)
-  },[])
-  useEffect(()=>{
-    if(!tour || paused || current || hidden) return
-    const timer=setTimeout(()=>move(step+1),interval)
-    return ()=>clearTimeout(timer)
-  },[step,tour,paused,current,hidden])
   useEffect(()=>{
     if(!tour || !compact || current) return
     const node=board.current?.querySelector<HTMLElement>('[data-active=true]')
@@ -163,13 +146,13 @@ export function Workflow({select,current}:Props) {
     const dx=width*zoom*.52,dy=height*zoom*.52
     setPan({x:clamp(e.clientX-drag.current.x,-dx,dx),y:clamp(e.clientY-drag.current.y,-dy,dy)})
   }
-  return <main className={'canvas'+(tour?' running':'')}>
+  return <main className={'canvas'+(tour?' running':'')} data-paused={paused}>
     <div className="viewport" onPointerDown={grab} onPointerMove={slide} onLostPointerCapture={()=>{
         drag.current=null
         board.current!.classList.remove('dragging')
       }}>
       <div ref={board} className="board" style={{transform:'translate('+pan.x+'px,'+pan.y+'px) scale('+zoom+')'}}>
-        <Wires edges={edges} active={active} ran={visited}/>
+        <Wires edges={edges} active={active} ran={visited} tour={tour}/>
         {order.map((id,i)=>{
           const {x,y,w,h}=boxes[id]
           return <button key={id} className={'node '+id+(visited.includes(id)?' done':'')}
@@ -187,7 +170,8 @@ export function Workflow({select,current}:Props) {
       </div>
     </div>
     <div className="canvasFoot">
-      {tour?<TourBar step={step} paused={paused||hidden} move={move} toggle={()=>setPaused(!paused)} stop={stop} select={()=>inspect(order[step])}/>:
+      {tour?<TourBar step={step} paused={paused || !!current} move={setStep} toggle={()=>setPaused(!paused)}
+        stop={stop} replay={start} explore={inspect}/>:
       <>
         <div className="tools">
           <button aria-label="Fit workflow" title="Fit workflow" onClick={reset}><Maximize/></button>
@@ -195,7 +179,7 @@ export function Workflow({select,current}:Props) {
           <span>{Math.round(zoom*100)}%</span>
           <button aria-label="Zoom in" disabled={zoom>=1.6} onClick={()=>changeZoom(.1)}><Plus/></button>
         </div>
-        <button className="run" onClick={start}><Play fill="currentColor"/>Run portfolio</button>
+        <button ref={runButton} className="run" onClick={start}><Play fill="currentColor"/>Run workflow <span>{tourDuration}s tour</span></button>
         <span className="hint"><MousePointerClick/>Click a node to explore</span>
       </>}
     </div>
