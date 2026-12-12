@@ -154,6 +154,7 @@ export function Workflow({select,current}:Props) {
   }
   function grab(e:PointerEvent<HTMLDivElement>) {
     if(compact || e.button!==0 || (e.target as HTMLElement).closest('button')) return
+    board.current!.classList.add('dragging')
     drag.current={x:e.clientX-pan.x,y:e.clientY-pan.y}
     e.currentTarget.setPointerCapture(e.pointerId)
   }
@@ -163,14 +164,17 @@ export function Workflow({select,current}:Props) {
     setPan({x:clamp(e.clientX-drag.current.x,-dx,dx),y:clamp(e.clientY-drag.current.y,-dy,dy)})
   }
   return <main className={'canvas'+(tour?' running':'')}>
-    <div className="viewport" onPointerDown={grab} onPointerMove={slide} onLostPointerCapture={()=>{drag.current=null}}>
+    <div className="viewport" onPointerDown={grab} onPointerMove={slide} onLostPointerCapture={()=>{
+        drag.current=null
+        board.current!.classList.remove('dragging')
+      }}>
       <div ref={board} className="board" style={{transform:'translate('+pan.x+'px,'+pan.y+'px) scale('+zoom+')'}}>
         <Wires edges={edges} active={active} ran={visited}/>
         {order.map((id,i)=>{
           const {x,y,w,h}=boxes[id]
           return <button key={id} className={'node '+id+(visited.includes(id)?' done':'')}
             style={{left:x,top:y,width:w,height:h,'--delay':i*.05+'s'} as CSSProperties}
-            data-active={id===active} aria-label={'Open '+sections[id].name}
+            data-section={id} data-active={id===active} aria-label={'Open '+sections[id].name}
             onPointerEnter={e=>{if(e.pointerType==='mouse')setHover(id)}} onPointerLeave={()=>setHover(null)}
             onFocus={e=>{if(e.target.matches(':focus-visible')){setHover(id);reset()}}} onBlur={()=>setHover(null)}
             onClick={()=>inspect(id)}>

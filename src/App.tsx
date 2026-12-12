@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, FileText, Github, Linkedin, List, Workflow as FlowIcon } from 'lucide-react'
 import { fullName, portfolio as p, profilePictureUrl, resumeUrl } from './data/portfolio'
 import brandUrl from './favicon.svg?no-inline'
 import { Glyph } from './Icons'
 import { Workflow } from './Workflow'
 import { ThemeToggle } from './ThemeToggle'
+import { useReveal } from './useReveal'
 import { Drawer } from './Details'
 import { order, sections, type Section } from './sections'
 
@@ -15,13 +16,15 @@ function readRoute() {
 }
 
 function ListView({select}:{select:(id:Section)=>void}) {
-  return <main className="index">
+  const list=useRef<HTMLElement>(null)
+  useReveal(list,'list')
+  return <main className="index" ref={list}>
     <div className="profileRow">
       <img src={profilePictureUrl} alt={p.profilePicture.alt}/>
       <div><h1>{fullName}</h1><p>{p.role} · {p.location}</p></div>
     </div>
     {order.map(id=>
-      <button className="indexRow" key={id} onClick={()=>select(id)}>
+      <button className="indexRow" data-section={id} key={id} onClick={()=>select(id)}>
         <Glyph name={id}/><strong>{sections[id].name}</strong>
         <span>{sections[id].summary}</span><ArrowUpRight/>
       </button>)}
@@ -64,6 +67,6 @@ export function App() {
       </div>
     </header>
     {list?<ListView select={select}/>:<Workflow select={select} current={current}/>}
-    {current && <Drawer id={current} close={close} select={select}/>}
+    <Drawer current={current} close={close} select={select}/>
   </>
 }

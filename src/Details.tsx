@@ -1,9 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, ArrowUpRight, ChevronDown, Download, FileText, Github,
-  Mail, MapPin, X,
+  Mail, MapPin, Maximize2, Minimize2, X,
 } from 'lucide-react'
 import { portfolio as p, fullName, profilePictureUrl, publicFileUrl, resumeUrl, type PortfolioEntry } from './data/portfolio'
+import { useReveal } from './useReveal'
 import { Glyph } from './Icons'
 import { order, sections, type Section } from './sections'
 
@@ -65,23 +66,52 @@ function Details({id}:{id:Section}) {
   }
 }
 
-type Props={id:Section; close:()=>void; select:(section:Section)=>void}
+type Props={current:Section|null; close:()=>void; select:(section:Section)=>void}
 
-export function Drawer({id,close,select}:Props) {
+export function Drawer({current,close,select}:Props) {
+  // Keep the outgoing content in the dialog until its native exit transition ends.
+  const [last,setLast]=useState(current)
+  const [expanded,setExpanded]=useState(false)
+  const id=current??last
   const dialog=useRef<HTMLDialogElement>(null)
   const scroll=useRef<HTMLDivElement>(null)
+  useReveal(scroll,current)
+  useLayoutEffect(()=>{
+    const el=dialog.current
+    if(!el) return
+    if(!current) {
+      el.close()
+      Promise.allSettled(el.getAnimations().map(animation=>animation.finished)).then(()=>{
+        if(!el.open) setLast(null)
+      })
+      return
+    }
+    setLast(current)
+    scroll.current!.scrollTop=0
+    if(el.open) return
+    setExpanded(false)
+    const source=document.querySelector(`[data-section="${current}"]`)?.getBoundingClientRect()
+    if(source && source.bottom>0 && source.top<innerHeight) {
+      el.style.setProperty('--from-x',source.left+source.width/2+'px')
+      el.style.setProperty('--from-y',source.top+source.height/2+'px')
+    } else {
+      el.style.removeProperty('--from-x')
+      el.style.removeProperty('--from-y')
+    }
+    el.showModal()
+  },[current])
+  if(!id) return null
   const index=order.indexOf(id)
   const next=order[(index+1)%order.length]
-  useLayoutEffect(()=>{
-    const el=dialog.current!
-    el.showModal()
-    return ()=>el.close()
-  },[])
-  useLayoutEffect(()=>{scroll.current!.scrollTop=0},[id])
-  return <dialog ref={dialog} aria-labelledby="section-name" onCancel={close} onClick={e=>{if(e.target===dialog.current)close()}}>
+  const sizeLabel=expanded?'Restore section':'Maximize section'
+  return <dialog ref={dialog} aria-labelledby="section-name" className={expanded?'expanded':''}
+    onCancel={e=>{e.preventDefault();close()}} onClick={e=>{if(e.target===dialog.current) close()}}>
     <div className="drawer">
       <div className="drawerTitle">
-        <Glyph name={id}/><div><h2 id="section-name">{sections[id].name}</h2><small>{sections[id].hint}</small></div>
+        <Glyph key={id} name={id}/><div><h2 id="section-name">{sections[id].name}</h2><small>{sections[id].hint}</small></div>
+        <button className="iconBtn resize" onClick={()=>setExpanded(!expanded)} title={sizeLabel} aria-label={sizeLabel}>
+          {expanded?<Minimize2/>:<Maximize2/>}
+        </button>
         <button className="iconBtn" onClick={close} aria-label="Close section"><X/></button>
       </div>
       <div className="details" ref={scroll}><div key={id}><Details id={id}/></div></div>

@@ -90,6 +90,7 @@ nav [aria-pressed=true] svg {color:var(--accent)}
 .viewport {height:calc(100% - 82px);display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none}
 .viewport:active {cursor:grabbing}
 .board {width:min(94%,1270px);height:min(94%,660px);position:relative;isolation:isolate;transform-origin:center}
+.board:not(.dragging) {transition:transform .38s cubic-bezier(.2,.85,.24,1)}
 .wires {position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none;z-index:-1}
 .wires g {color:var(--wire);transition:color .35s}
 .wire,.spark {stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
@@ -104,7 +105,7 @@ nav [aria-pressed=true] svg {color:var(--accent)}
   background:linear-gradient(155deg,var(--raised) 30%,var(--panel));
   border:1.5px solid var(--outline);border-radius:20%;
   box-shadow:0 3px 0 var(--edge),0 6px 13px #413c2e0c,inset 0 -2px 3px #3331;
-  transition:border-color .25s,background .25s,box-shadow .25s;
+  transition:border-color .25s,background .25s,box-shadow .25s,scale .2s;
   animation:build .47s cubic-bezier(.2,.74,.31,1.25) var(--delay) backwards;
 }
 @keyframes build {from {scale:.8;opacity:0}}
@@ -173,20 +174,63 @@ h1 {font-size:clamp(20px,1.91vw,26px);letter-spacing:-.058em}
 
 /* Inspector and straight-through list */
 html:has(dialog[open]) {overflow:hidden}
-dialog {padding:0;margin:0 0 0 auto;max-width:none;max-height:none;width:min(518px,100%);height:100dvh;border:none;color:inherit;background:var(--panel);box-shadow:-10px 0 50px #28241614}
-dialog[open] {animation:slide .32s cubic-bezier(.18,.77,.23,1)}
-@keyframes slide {from {transform:translateX(100%)}}
-dialog::backdrop {background:#29271d38;animation:shade .25s}
-@keyframes shade {from {background:transparent}}
-.drawer {height:100%;display:flex;flex-direction:column}
+dialog {
+  --fold:translate(calc(var(--from-x,100vw) - 100vw + 50%),calc(var(--from-y,50dvh) - 100dvh + 50%)) scale(.14);
+  --ease:cubic-bezier(.2,.82,.24,1);
+  padding:0;margin:auto 0 0 auto;max-width:none;max-height:none;width:min(518px,100%);height:100dvh;
+  border:none;overflow:hidden;color:inherit;background:var(--panel);box-shadow:-10px 0 50px #28241614;
+  transform:var(--fold);opacity:0;border-radius:44px;
+  transition:transform .25s ease-in,opacity .2s .05s,border-radius .25s,
+    width .42s var(--ease),height .42s var(--ease),display .25s allow-discrete,overlay .25s allow-discrete;
+}
+dialog[open] {
+  transform:none;opacity:1;border-radius:0;
+  transition:transform .45s var(--ease),opacity .16s,border-radius .42s var(--ease),
+    width .42s var(--ease),height .42s var(--ease);
+}
+dialog.expanded {width:100%;height:100dvh;border-radius:0}
+dialog::backdrop {
+  background:#18191e59;backdrop-filter:blur(4px);opacity:0;
+  transition:opacity .25s,display .25s allow-discrete,overlay .25s allow-discrete;
+}
+dialog[open]::backdrop {opacity:1}
+@starting-style {
+  dialog[open] {transform:var(--fold);opacity:0;border-radius:44px}
+  dialog[open]::backdrop {opacity:0}
+}
+.drawer {height:100%;display:flex;flex-direction:column;timeline-scope:--reading}
+.drawerTitle {position:relative}
+.drawerTitle .glyph {animation:unfold .48s cubic-bezier(.18,.8,.32,1.4)}
+@keyframes unfold {from {transform:scale(.6) rotate(-18deg)}}
+@supports (animation-timeline:scroll()) {
+  .details {scroll-timeline:--reading block}
+  .details li,.details .tags {
+    animation:rise linear both;
+    animation-timeline:view();
+    animation-range:entry 0% entry 85%;
+  }
+  @keyframes rise {from {opacity:.35;translate:0 12px} to {opacity:1;translate:0 0}}
+  .drawerTitle::after {
+    content:'';position:absolute;bottom:-1px;left:0;width:100%;height:3px;
+    background:linear-gradient(90deg,var(--signal),#ffac54);transform-origin:left;transform:scaleX(0);
+    animation:reading linear both;animation-timeline:--reading;
+  }
+  @keyframes reading {from {transform:scaleX(0)} to {transform:scaleX(1)}}
+}
 .drawerTitle,.drawerFoot {gap:16px;padding:22px 28px;flex:none}
 .drawerTitle {border-bottom:1px solid var(--line)}
 .drawerTitle h2 {font-size:27px;margin-bottom:5px}
 .drawerTitle .glyph,.indexRow .glyph {width:42px}
 .iconBtn {border:1px solid var(--line);background:var(--raised);flex:none}
-.drawerTitle .iconBtn {margin-left:auto;width:39px;height:39px}
+.drawerTitle .iconBtn {width:39px;height:39px}
+.drawerTitle .resize {margin-left:auto}
+.resize svg {transition:transform .3s}
+.resize:hover svg {transform:scale(1.15)}
+.iconBtn:active,.indexRow:active,.node:active,.solid:active,summary:active {scale:.96}
+.indexRow>svg:last-child {transition:transform .28s}
+.indexRow:hover>svg:last-child {transform:translate(3px,-3px)}
 .details {overflow-y:auto;padding:0 28px;flex:1;overscroll-behavior:contain}
-.details>div {padding:24px 0;animation:pop .3s}
+.details>div {padding:24px 0;max-width:760px;margin-inline:auto}
 .drawerFoot {border-top:1px solid var(--line);padding-block:16px;font-size:13px;color:var(--muted)}
 .drawerFoot .solid {margin-left:auto}
 .drawer p,.drawer li,.index p {font-size:15px;color:var(--copy);line-height:1.65}
@@ -220,7 +264,14 @@ summary:hover,.badge:hover,.channel:hover {color:var(--deep)}
 details[open] summary svg {transform:rotate(180deg)}
 summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-height:1.4!important}
 .job:first-child,.badge:first-child {margin-top:-16px}
-.history {animation:pop .33s;padding-bottom:24px}
+.history {padding-bottom:24px}
+@supports (interpolate-size:allow-keywords) and selector(details::details-content) {
+  .job::details-content {
+    interpolate-size:allow-keywords;height:0;opacity:0;overflow:clip;
+    transition:height .38s cubic-bezier(.22,.8,.25,1),opacity .25s,content-visibility .38s allow-discrete;
+  }
+  .job[open]::details-content {height:auto;opacity:1}
+}
 .history p {margin:0}
 .logo {width:55px;height:55px;object-fit:contain;padding:5px;border-radius:12px;border:1px solid #ebe8df;flex:none;background:white}
 .credential,.channel {gap:16px}
@@ -312,7 +363,10 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
   .snippet {grid-column:span 2;grid-row:1}
   .snippet span {font-size:12px}
   .tourControls button,.playing {width:36px;height:32px}
-  .drawerTitle,.drawerFoot {padding:15px 18px;gap:12px}
+  dialog:not(.expanded) {height:88dvh;border-radius:22px 22px 0 0}
+  .drawerTitle,.drawerFoot {padding:15px 18px;gap:10px}
+  .drawerTitle .glyph {width:34px}
+  .drawerTitle .iconBtn {width:36px;height:36px}
   .drawerTitle h2 {font-size:23px}
   .details {padding:0 18px}
   .drawer .logo {width:46px;height:46px}
@@ -344,10 +398,13 @@ summary p,.credential p {margin:4px 0!important;font-size:14px!important;line-he
   .brand img {width:44px}
   .about {padding-inline:14px;column-gap:14px;grid-template-columns:62px 1fr}
   .about h1 {font-size:18px}
+  .drawerTitle .glyph {display:none}
+  .drawerTitle h2 {font-size:20px}
   .nodeName strong {font-size:14px}
 }
 @media(prefers-reduced-motion:reduce) {
-  *,*::after,*::before {animation:none!important;transition:none!important}
+  *,*::after,*::before,dialog::backdrop {animation:none!important;transition:none!important}
+  .job::details-content {transition:none!important}
   .spark {display:none}
   .countdown {transform:none}
 }
